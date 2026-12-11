@@ -7,7 +7,7 @@
 
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04+-E95420?style=flat-square&logo=ubuntu&logoColor=white)](https://ubuntu.com)
 [![Tellor](https://img.shields.io/badge/Tellor-Mainnet-20A4F3?style=flat-square)](https://tellor.io)
-[![Version](https://img.shields.io/badge/Node%20Version-v6.1.5-brightgreen?style=flat-square)](https://github.com/tellor-io/layer/releases)
+[![Version](https://img.shields.io/badge/Node%20Version-v6.1.9-brightgreen?style=flat-square)](https://github.com/tellor-io/layer/releases)
 [![Chain ID](https://img.shields.io/badge/Chain%20ID-tellor--1-blue?style=flat-square)](https://docs.tellor.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
@@ -18,8 +18,9 @@
 ---
 
 > **Network:** Tellor Layer Mainnet (Chain ID: tellor-1)  
-> **Version:** v6.1.5  
-> **Last Updated:** May 2026
+> **Version:** v6.1.9  
+> **Planned Upgrade:** v6.2.0 at block 25,483,092 (proposal #30, voting ends 14 December 2026)  
+> **Last Updated:** December 2026
 
 ---
 
@@ -99,11 +100,11 @@ sudo apt install -y curl git wget htop tmux build-essential jq make lz4 gcc unzi
 
 ## Step 3 — Install Go
 
-Tellor Layer v6.1.5 requires **Go 1.22+**:
+Tellor Layer v6.1.9 requires **Go 1.24+**:
 
 ```bash
 cd $HOME
-VER="1.23.0"
+VER="1.24.13"
 wget "https://golang.org/dl/go$VER.linux-amd64.tar.gz"
 sudo rm -rf /usr/local/go
 sudo tar -C /usr/local -xzf "go$VER.linux-amd64.tar.gz"
@@ -120,7 +121,7 @@ Verify the installation:
 go version
 ```
 
-Expected output: `go version go1.23.0 linux/amd64`
+Expected output: `go version go1.24.13 linux/amd64`
 
 ---
 
@@ -130,7 +131,7 @@ Expected output: `go version go1.23.0 linux/amd64`
 mkdir -p $HOME/.layer/cosmovisor/genesis/bin
 
 cd /tmp
-wget https://github.com/tellor-io/layer/releases/download/v6.1.5/layer_Linux_x86_64.tar.gz
+wget https://github.com/tellor-io/layer/releases/download/v6.1.9/layer_Linux_x86_64.tar.gz
 tar -xvzf layer_Linux_x86_64.tar.gz
 
 mv layerd $HOME/.layer/cosmovisor/genesis/bin/
@@ -147,7 +148,7 @@ Verify:
 layerd version
 ```
 
-Expected output: `v6.1.5`
+Expected output: `6.1.9`
 
 ---
 
@@ -361,7 +362,14 @@ Genesis sync requires switching the binary at each upgrade height. This is manag
 | v6.0.0 | 9,908,000 | v6.0.0 |
 | v6.1.0 | 13,280,690 | v6.1.0-fix |
 | v6.1.1 | 13,590,000 | v6.1.1 |
-| v6.1.5 | Latest | v6.1.5 |
+| v6.1.3 | 15,017,000 | v6.1.3 |
+| v6.1.4 | 16,958,500 | v6.1.4 |
+| v6.1.5 | 17,003,500 | v6.1.5 |
+| v6.1.6 | 20,829,833 | v6.1.6 |
+| v6.1.7 | 22,003,500 | v6.1.7 |
+| v6.1.8 | 22,460,000 | v6.1.8 |
+| v6.1.9 | 24,412,000 | v6.1.9 |
+| v6.2.0 | 25,483,092 (planned, proposal #30) | v6.2.0 |
 
 > ⚠️ Genesis sync takes a very long time. State sync is strongly recommended for new setups.
 
@@ -599,19 +607,26 @@ Follow these channels to stay informed about upgrades and announcements:
 - GitHub Releases: [tellor-io/layer Releases](https://github.com/tellor-io/layer/releases)
 - Official Docs: [docs.tellor.io](https://docs.tellor.io/tellor/running-tellor/node-setup)
 
-### Upgrade with Cosmovisor (example: v7.0.0)
+### Upgrade with Cosmovisor (example: v6.2.0)
+
+The upgrade folder name must match the plan name in the governance proposal (`layerd query upgrade plan`).
 
 ```bash
-mkdir -p $HOME/.layer/cosmovisor/upgrades/v7.0.0/bin
+mkdir -p $HOME/.layer/cosmovisor/upgrades/v6.2.0/bin
 
 cd /tmp
-wget https://github.com/tellor-io/layer/releases/download/v7.0.0/layer_Linux_x86_64.tar.gz
+wget https://github.com/tellor-io/layer/releases/download/v6.2.0/layer_Linux_x86_64.tar.gz
+wget https://github.com/tellor-io/layer/releases/download/v6.2.0/layer_6.2.0_checksums.txt
+sha256sum -c --ignore-missing layer_6.2.0_checksums.txt
 tar -xvzf layer_Linux_x86_64.tar.gz
 
-mv layerd $HOME/.layer/cosmovisor/upgrades/v7.0.0/bin/
-chmod +x $HOME/.layer/cosmovisor/upgrades/v7.0.0/bin/layerd
-rm -f /tmp/layer_Linux_x86_64.tar.gz
+mv layerd $HOME/.layer/cosmovisor/upgrades/v6.2.0/bin/
+chmod +x $HOME/.layer/cosmovisor/upgrades/v6.2.0/bin/layerd
+rm -f /tmp/layer_Linux_x86_64.tar.gz /tmp/layer_6.2.0_checksums.txt
+$HOME/.layer/cosmovisor/upgrades/v6.2.0/bin/layerd version
 ```
+
+`sha256sum` must print `layer_Linux_x86_64.tar.gz: OK` and the version must be `6.2.0`. If the checksum fails, do not use the binary.
 
 Cosmovisor will automatically switch to the new binary at the upgrade block height.
 
